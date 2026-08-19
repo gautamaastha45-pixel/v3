@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HumanCentric Labs — Hero v3</title>
+<style>
+  :root{
+    --ink:#12211F; --accent:#0B5563; --mute:#5C6670;
+    --line:#DDE4E6; --shade:#EEF3F4; --paper:#FFFFFF; --bg:#F4F7F7;
+    --low:#B25B3A; --good:#12897A;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  .hero{max-width:1180px;margin:0 auto;padding:40px 28px 52px}
+  .kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:var(--mute);text-transform:uppercase}
+  h1{font-size:33px;line-height:1.15;margin:10px 0 8px;max-width:780px;font-weight:700}
+  h1 .em{color:var(--accent)}
+  .lede{font-size:15.5px;color:var(--mute);max-width:660px;margin:0 0 20px}
+
+  .stage{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    height:486px;overflow:hidden}
+  .dotgrid{position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1px);
+    background-size:22px 22px;opacity:.5}
+  .legend{position:absolute;top:16px;right:18px;font-size:11px;color:var(--mute);z-index:6}
+  .legend b{color:var(--ink);font-weight:600}
+  .qhint{position:absolute;top:20px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute);
+    opacity:0;transition:opacity .3s;z-index:6}
+  .qhint.on{opacity:1}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 6px 20px rgba(18,33,31,.07)}
+
+  /* ---------- ACT 1: single accumulating card ---------- */
+  #act1{position:absolute;top:150px;left:50%;transform:translateX(-50%);width:320px;padding:16px 18px;
+    transition:opacity .45s ease,transform .45s ease;z-index:4}
+  #act1.gone{opacity:0;transform:translateX(-50%) scale(.9)}
+  #act1 .seedtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    padding:3px 8px;border-radius:5px;background:#EDEEEA;color:#55564F;transition:background .3s,color .3s}
+  #act1.isservice .seedtag{background:var(--shade);color:var(--accent)}
+  #act1 h3{margin:9px 0 12px;font-size:19px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);
+    font-size:13px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+  .row.show{opacity:1;transform:none}
+  .row .k{color:var(--mute)}
+  .row .v{font-weight:600}
+  .row .v.val{color:var(--accent);font-weight:700;font-size:15px}
+
+  /* ---------- ACT 2/3: catalog ---------- */
+  .catalog{position:absolute;top:78px;left:0;right:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    max-width:600px;margin:0 auto;opacity:0;transition:opacity .5s ease,transform .5s ease;z-index:3}
+  .catalog.on{opacity:1}
+  .catalog.lift{transform:translateY(-14px) scale(.92)}
+  .svc{width:186px;padding:11px 13px;position:relative;opacity:0;transform:translateY(-14px) scale(.92);
+    transition:opacity .45s ease,transform .45s ease}
+  .svc.show{opacity:1;transform:none}
+  .svc .nm{font-size:13px;font-weight:600}
+  .svc .cust{font-size:10.5px;color:var(--mute);margin-top:1px}
+  .svc .meta{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--mute)}
+  .svc .val{font-weight:700;color:var(--accent)}
+  .svc.lowv .val{color:var(--low)}
+  .svc.dim{opacity:.45;filter:saturate(.6)}
+  /* spotlight: when catalog is in focus-mode, everything except .focus recedes */
+  .catalog.spotlight .svc:not(.focus){opacity:.28;filter:saturate(.55)}
+  .catalog.spotlight .svc.focus{opacity:1;filter:none;transform:scale(1.04)}
+  .svc .aichip{position:absolute;top:-9px;right:-8px;font-size:9.5px;font-weight:700;color:#fff;background:var(--good);
+    border-radius:12px;padding:2px 8px;opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}
+  .svc .aichip.show{opacity:1;transform:none}
+  .svc .freed{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%) scale(.6);white-space:nowrap;
+    font-size:10px;font-weight:700;color:var(--good);background:#E2F3EF;border:1px solid #Bfe6db;border-radius:12px;
+    padding:2px 8px;opacity:0;transition:opacity .3s,transform .3s;z-index:5}
+  .svc .freed.show{opacity:1;transform:translateX(-50%)}
+  .svc .valwrap .up{color:var(--good);font-weight:700;opacity:0;transition:opacity .35s}
+  .svc.applied .valwrap .up{opacity:1}
+  .svc.applied .valwrap .old{opacity:.4;text-decoration:line-through}
+  .svc .roitag{position:absolute;top:-9px;left:-6px;font-size:9.5px;font-weight:700;color:var(--accent);
+    background:var(--shade);border:1px solid var(--line);border-radius:12px;padding:2px 8px;opacity:0;transform:scale(.6);
+    transition:opacity .3s,transform .3s}
+  .svc.applied .roitag{opacity:1;transform:none}
+
+  .flag{position:absolute;top:250px;left:0;right:0;text-align:center;font-size:13px;color:var(--ink);
+    opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;z-index:4}
+  .flag.show{opacity:1;transform:none}
+  .flag b{color:var(--low);font-size:19px}
+
+  .handoff{position:absolute;top:250px;left:0;right:0;text-align:center;font-size:12.5px;color:var(--good);
+    font-weight:600;opacity:0;transition:opacity .4s;z-index:4}
+  .handoff.show{opacity:1}
+
+  /* ---------- ACT 3: meter ---------- */
+  .meterwrap{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:560px;
+    opacity:0;transition:opacity .5s;z-index:4}
+  .meterwrap.on{opacity:1}
+  .meterhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .meterhead .big{font-size:40px;font-weight:800;color:var(--good);line-height:1}
+  .meterhead .lab{font-size:13px;color:var(--mute)}
+  .meterhead .mult{font-size:12px;color:var(--accent);font-weight:700;background:var(--shade);border-radius:20px;padding:4px 11px;opacity:0;transition:opacity .3s}
+  .meterhead .mult.show{opacity:1}
+  .track{height:16px;background:var(--shade);border-radius:10px;overflow:hidden}
+  .fill{height:100%;width:0;background:var(--good);border-radius:10px;transition:width 1.1s cubic-bezier(.22,.61,.36,1)}
+  .metersub{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mute)}
+  .chips{position:absolute;left:50%;top:388px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;
+    justify-content:center;opacity:0;transition:opacity .5s;z-index:4}
+  .chips.on{opacity:1}
+  .chip{font-size:11.5px;background:var(--shade);color:var(--accent);border-radius:20px;padding:5px 12px;font-weight:600}
+  .chip.hao{background:var(--accent);color:#fff}
+
+  /* act pips + controls */
+  .capbar{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:16px}
+  .pips{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+  .pip{display:flex;align-items:center;gap:7px}
+  .pip .n{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;
+    justify-content:center;font-size:11px;font-weight:700;color:var(--mute)}
+  .pip.on{color:var(--ink)}
+  .pip.on .n{background:var(--accent);border-color:var(--accent);color:#fff}
+  .replay{border:1px solid var(--line);background:var(--paper);color:var(--mute);font-size:12px;border-radius:20px;padding:5px 12px;cursor:pointer;font-family:var(--font)}
+  .foot{font-size:11px;color:var(--mute);font-style:italic;margin-top:14px}
+
+  @media(max-width:720px){
+    h1{font-size:24px}
+    .catalog{max-width:340px}.svc{width:150px}
+    .meterwrap{width:92%}.legend{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){#act1,.row,.svc,.catalog,.flag,.handoff,.meterwrap,.fill,.chips{transition:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="kicker">HumanCentric Labs · for operators</div>
+  <h1>Watch one task become <span class="em">measurable margin</span>.</h1>
+  <p class="lede">The same object, built up one step at a time — a task becomes a service, reveals trapped capacity, and turns into margin your operations can bank.</p>
+
+  <div class="stage" id="stage" data-act="1">
+    <div class="dotgrid"></div>
+    <div class="legend">value <b>×</b> = worth to customer ÷ cost</div>
+    <div class="qhint" id="qhint"></div>
+
+    <!-- ACT 1: the seed accumulates -->
+    <div class="card" id="act1">
+      <span class="seedtag" id="seedtag">A task</span>
+      <h3>Review pull requests</h3>
+      <div class="row" id="r-cust"><span class="k">Customer</span><span class="v">Engineering org</span></div>
+      <div class="row" id="r-fte"><span class="k">Share of time</span><span class="v">15% FTE</span></div>
+      <div class="row" id="r-val"><span class="k">Value to customer</span><span class="v val">1.4×</span></div>
+    </div>
+
+    <!-- ACT 2/3: catalog -->
+    <div class="catalog" id="catalog">
+      <div class="card svc" data-appear="5" id="svc1">
+        <div class="nm">Review pull requests</div><div class="cust">Customer: Engineering org</div>
+        <div class="meta"><span>15% FTE</span>
+          <span class="valwrap"><span class="old val">1.4×</span> <span class="up">→ 1.6×</span></span></div>
+        <div class="aichip" id="ai-review">AI pre-screens</div>
+        <div class="freed" id="applied-review">capacity applied</div>
+      </div>
+      <div class="card svc" data-appear="5">
+        <div class="nm">Feature development</div><div class="cust">Customer: Product teams</div>
+        <div class="meta"><span>33% FTE</span><span class="val">1.6×</span></div>
+      </div>
+      <div class="card svc" data-appear="5">
+        <div class="nm">Incident response</div><div class="cust">Customer: End users</div>
+        <div class="meta"><span>22% FTE</span><span class="val">1.7×</span></div>
+      </div>
+      <div class="card svc lowv" data-appear="5" id="svc-sprint">
+        <div class="nm">Sprint ceremonies</div><div class="cust">Customer: Team</div>
+        <div class="meta"><span id="sprint-fte">12% FTE</span><span class="val">0.9×</span></div>
+        <div class="aichip" id="ai-sprint">redesigned</div>
+        <div class="freed" id="freed-sprint">+0.07 FTE freed</div>
+      </div>
+      <div class="card svc lowv" data-appear="5">
+        <div class="nm">Documentation</div><div class="cust">Customer: Eng org</div>
+        <div class="meta"><span>11% FTE</span><span class="val">1.0×</span></div>
+      </div>
+    </div>
+
+    <div class="flag" id="flag"><b>23%</b> of the role is trapped in low-value work</div>
+    <div class="handoff" id="handoff">freed capacity → redeployed to high-value work</div>
+
+    <!-- ACT 3: meter -->
+    <div class="meterwrap" id="meterwrap">
+      <div class="meterhead">
+        <div><span class="big" id="meterbig">+0%</span> <span class="lab">margin contribution</span></div>
+        <span class="mult" id="mult">× 195 improvements</span>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="metersub"><span>one improvement</span><span>the whole group, 18 months</span></div>
+    </div>
+    <div class="chips" id="chips">
+      <span class="chip hao">Highly Adaptable Organization</span>
+      <span class="chip">Faster to market</span>
+      <span class="chip">Top-line growth</span>
+      <span class="chip">High-value workforce</span>
+    </div>
+  </div>
+
+  <div class="capbar">
+    <div class="pips" id="pips">
+      <span class="pip on"><span class="n">1</span>Service catalog</span>
+      <span class="pip"><span class="n">2</span>Improvement pipeline</span>
+      <span class="pip"><span class="n">3</span>TalentROI proof</span>
+    </div>
+    <button class="replay" id="replay" aria-label="Replay">Replay</button>
+  </div>
+
+  <p class="foot">Headline results are measured from the high-tech engineering engagement: +12.9% margin (18 months), 195 improvements, 21 projects, 70% AI-enabled, 1.5→1.8× service value. The seed task and per-service figures are representative illustrations of the method.</p>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'),
+      q=document.getElementById('qhint'),
+      act1=document.getElementById('act1'),
+      seedtag=document.getElementById('seedtag'),
+      catalog=document.getElementById('catalog'),
+      pips=[].slice.call(document.querySelectorAll('#pips .pip')),
+      replay=document.getElementById('replay'),
+      fill=document.getElementById('fill'),
+      meterbig=document.getElementById('meterbig');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var timers=[];
+  function clearAll(){ timers.forEach(clearTimeout); timers=[]; }
+  function at(ms,fn){ timers.push(setTimeout(fn,ms)); }
+  function ask(text){ q.textContent=text; q.classList.add('on'); }
+  function setAct(a){
+    stage.setAttribute('data-act',String(a));
+    pips.forEach(function(p,i){ p.classList.toggle('on', i===a-1); });
+  }
+  function reset(){
+    clearAll();
+    q.classList.remove('on'); q.textContent='';
+    setAct(1);
+    act1.classList.remove('gone','isservice'); seedtag.textContent='A task';
+    ['r-cust','r-fte','r-val'].forEach(function(id){document.getElementById(id).classList.remove('show');});
+    catalog.classList.remove('on','lift','spotlight');
+    [].forEach.call(catalog.querySelectorAll('.svc'),function(s){s.classList.remove('show','dim','applied','focus');});
+    ['ai-review','ai-sprint','freed-sprint','applied-review'].forEach(function(id){document.getElementById(id).classList.remove('show');});
+    document.getElementById('svc-sprint').classList.remove('dim');
+    document.getElementById('sprint-fte').textContent='12% FTE';
+    document.getElementById('flag').classList.remove('show');
+    document.getElementById('handoff').classList.remove('show');
+    document.getElementById('meterwrap').classList.remove('on');
+    document.getElementById('mult').classList.remove('show');
+    document.getElementById('chips').classList.remove('on');
+    fill.style.width='0'; meterbig.textContent='+0%';
+  }
+
+  function play(){
+    reset();
+    var t=0;
+    // ACT 1 — build the unit
+    at(t+=300,  function(){ /* beat 1: card already visible */ });
+    at(t+=900,  function(){ ask('who is it for?'); });
+    at(t+=350,  function(){ document.getElementById('r-cust').classList.add('show'); });
+    at(t+=800,  function(){ ask('how much time?'); });
+    at(t+=350,  function(){ document.getElementById('r-fte').classList.add('show'); });
+    at(t+=800,  function(){ ask("what's it worth?"); });
+    at(t+=350,  function(){ document.getElementById('r-val').classList.add('show'); act1.classList.add('isservice'); seedtag.textContent='A service'; });
+    // beat 5 — becomes a catalog
+    at(t+=1200, function(){ ask('and the rest of the role?'); });
+    at(t+=400,  function(){ setAct(1); act1.classList.add('gone'); catalog.classList.add('on');
+      var s=catalog.querySelectorAll('.svc'); s.forEach(function(c,i){ setTimeout(function(){c.classList.add('show');}, i*160); }); });
+    // SETTLE — let them take in the catalog (count the cards)
+    at(t+=2400, function(){ q.classList.remove('on'); });
+    // ACT 2 — pipeline
+    at(t+=1100, function(){ setAct(2); ask('where is capacity trapped?'); });
+    at(t+=450,  function(){ document.getElementById('svc-sprint').classList.add('dim');
+      catalog.querySelectorAll('.svc.lowv')[1].classList.add('dim'); document.getElementById('flag').classList.add('show'); });
+    // SETTLE — let the 23% problem sink in
+    at(t+=2600, function(){ ask('what can AI carry?'); document.getElementById('flag').classList.remove('show'); });
+    at(t+=500,  function(){ // spotlight only the sprint card
+      catalog.classList.add('spotlight');
+      catalog.querySelectorAll('.svc.dim').forEach(function(c){c.classList.remove('dim');});
+      document.getElementById('svc-sprint').classList.add('focus');
+      document.getElementById('ai-sprint').classList.add('show');
+      document.getElementById('sprint-fte').textContent='0.12 → 0.05 FTE';
+      document.getElementById('freed-sprint').classList.add('show'); });
+    // SETTLE — hold on the freed capacity
+    at(t+=2500, function(){ ask('where does the freed time go?');
+      document.getElementById('svc-sprint').classList.remove('focus');
+      document.getElementById('svc1').classList.add('focus');   // spotlight shifts to the receiving card
+      document.getElementById('handoff').classList.add('show'); });
+    at(t+=700,  function(){ var r=document.getElementById('svc1');
+      document.getElementById('ai-review').classList.add('show');
+      document.getElementById('applied-review').classList.add('show');
+      r.classList.add('applied'); });
+    // SETTLE — hold on the value ticking up
+    at(t+=2600, function(){ // release spotlight, move to proof
+      catalog.classList.remove('spotlight');
+      document.getElementById('svc1').classList.remove('focus');
+      setAct(3); ask('now do it 195 times'); document.getElementById('handoff').classList.remove('show');
+      catalog.classList.add('lift'); document.getElementById('meterwrap').classList.add('on'); });
+    at(t+=700,  function(){ fill.style.width='22%'; meterbig.textContent='+0.7%'; });
+    at(t+=1300, function(){ document.getElementById('mult').classList.add('show'); });
+    // the payoff — the biggest, longest-held moment
+    at(t+=1100, function(){ ask('what did it change?'); fill.style.width='100%'; meterbig.textContent='+12.9%'; });
+    at(t+=1400, function(){ document.getElementById('chips').classList.add('on'); q.classList.remove('on'); });
+    // SETTLE — hold the payoff (this is the whole point)
+    at(t+=4200, function(){ play(); });
+  }
+
+  function playStatic(){ // reduced motion: jump to final state
+    reset(); setAct(3);
+    act1.classList.add('gone'); catalog.classList.add('on','lift');
+    [].forEach.call(catalog.querySelectorAll('.svc'),function(s){s.classList.add('show');});
+    document.getElementById('svc1').classList.add('applied');
+    document.getElementById('ai-review').classList.add('show');
+    document.getElementById('ai-sprint').classList.add('show');
+    document.getElementById('meterwrap').classList.add('on');
+    document.getElementById('mult').classList.add('show');
+    fill.style.transition='none'; fill.style.width='100%'; meterbig.textContent='+12.9%';
+    document.getElementById('chips').classList.add('on');
+  }
+
+  if(reduce) playStatic(); else play();
+  replay.addEventListener('click', function(){ if(reduce) playStatic(); else play(); });
+})();
+</script>
+</body>
+</html>
